@@ -1,19 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "estacionamento.h"
 #include "arvores.h"
-
-struct veiculo
-  {
-  int ident;
-  int m;
-  } veiculo;
-
-struct estacionamento
-  {
-  int tamanho_vias;
-  struct veiculo *veiculo;
-  } estacionamento;
 
 struct No{
   int chave;
@@ -30,10 +17,10 @@ struct No *criarNo(int chave)
     printf("Erro ao alocar memória.");
     return(0);
     }
-  novo -> chave = chave;
-  novo -> esq = NULL;
-  novo -> dir = NULL;
-  novo -> altura = 0; 
+  novo->chave = chave;
+  novo->esq = NULL;
+  novo->dir = NULL;
+  novo->altura = 0; 
   
   return(novo);
   }
@@ -60,5 +47,35 @@ int fatorBalanceamento(struct No *n)
   if(n == NULL){return(0);}
   return(altura(n->esq) - altura(n->dir));
   }
+
+struct No *rotacaoDireita(struct No *y)
+  {
+  struct No *x = y->esq;
+  struct No *T2 = x->dir;
+
+  x->dir = y;
+  y->esq = T2;
+
+  atualizarAltura(y);
+  atualizarAltura(x);
+
+  return(x);
+  }
+
+struct No *rotacaoEsquerda(struct No *x)
+  {
+  struct No *y = x->dir;
+  struct No *T2 = y->esq;
+
+  y->esq = x;
+  x->dir = T2;
+
+  atualizarAltura(x);
+  atualizarAltura(y);
+
+  return(y);
+  }
+
+struct No *inserir(struct No *no, int chave);
 
 

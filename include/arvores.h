@@ -4,6 +4,8 @@
 struct No;
 
 struct No *criarNo(int chave);
+struct No *rotacaoDireita(struct No *y);
+struct No *rotacaoEsquerda(struct No *x);
 
 int altura(struct No *n);
 int maior(int a, int b);
