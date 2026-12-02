@@ -1,23 +1,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "arvores.h"
+#include "estacionamento.h"
 
 struct No{
   int chave;
+  struct veiculo *veiculo;
   struct No *esq;
   struct No *dir;
   int altura;
-} No;
+};
 
-struct No *criarNo(int chave)
+struct No *criarNo(struct veiculo *veiculo)
   {
+  if(veiculo == NULL){return(NULL);}
+
   struct No *novo = (struct No*) malloc(sizeof(struct No));
   if(novo == NULL)
     {
     printf("Erro ao alocar memória.");
-    return(0);
+    return(NULL);
     }
-  novo->chave = chave;
+  novo->chave = get_identVeiculo(veiculo);
+  novo->veiculo = veiculo;
   novo->esq = NULL;
   novo->dir = NULL;
   novo->altura = 0; 
@@ -27,7 +32,7 @@ struct No *criarNo(int chave)
 
 int altura(struct No *n)
   {
-  if(n == NULL){return(1);}
+  if(n == NULL){return(-1);}
   return(n->altura);
   }
 
@@ -76,6 +81,111 @@ struct No *rotacaoEsquerda(struct No *x)
   return(y);
   }
 
-struct No *inserir(struct No *no, int chave);
+struct No *minimoAVL(struct No *no)
+  {
+  if(no == NULL){return(NULL);}
+
+  struct No *atual = no;
+  while(atual->esq != NULL)
+    {
+    atual = atual->esq;
+    }
+  return(atual);
+  }
+
+struct No *inserir_naAVL(struct No *no, struct veiculo *veiculo)
+  { 
+  if(veiculo == NULL){return(no);}
+
+  if(no == NULL){return(criarNo(veiculo));}
+  
+  int chave = get_identVeiculo(veiculo);
+  if(chave < no->chave)
+    {
+    no->esq = inserir_naAVL(no->esq, veiculo);
+    }
+  else if(chave > no->chave)
+    {
+    no->dir = inserir_naAVL(no->dir, veiculo);
+    }
+  else
+    {
+    return(no);
+    }
+
+  atualizarAltura(no);
+
+  int fb = fatorBalanceamento(no);
+
+  //Caso LL
+  if(fb > 1 && fatorBalanceamento(no->esq) >= 0){return rotacaoDireita(no);}
+
+  //Caso RR
+  if(fb < -1 && fatorBalanceamento(no->dir) <= 0){return rotacaoEsquerda(no);}
+
+  //Caso LR
+  if(fb > 1 && fatorBalanceamento(no->esq) < 0)
+    {
+    no->esq = rotacaoEsquerda(no->esq);
+    return(rotacaoDireita(no));
+    }
+    
+  //Caso RL
+  if(fb < -1 && fatorBalanceamento(no->dir) > 0)
+    {
+    no->dir = rotacaoDireita(no->dir);
+    return(rotacaoEsquerda(no));
+    }
+  return(no);
+  }
+
+struct No *remover_naAVL(struct No *raiz, int chave)
+  {
+  if(raiz == NULL){return(NULL);}
+
+  if(chave < raiz->chave){raiz->esq = remover_naAVL(raiz->esq, chave);}
+
+  else if(chave > raiz->chave){raiz->dir = remover_naAVL(raiz->dir, chave);}
+
+  else
+    {
+    if(raiz->esq == NULL || raiz->dir == NULL)
+      {
+      struct No *filho = raiz->esq ? raiz->esq : raiz->dir;
+      free(raiz);
+      return(filho);
+      }
+    struct No *suc = minimoAVL(raiz->dir);
+    raiz->chave = suc->chave;
+    raiz->veiculo = suc->veiculo;
+    raiz->dir = remover_naAVL(raiz->dir, suc->chave);
+    }
+
+  atualizarAltura(raiz);
+
+  int fb = fatorBalanceamento(raiz);
+
+  //Caso LL
+  if(fb > 1 && fatorBalanceamento(raiz->esq) >= 0){return rotacaoDireita(raiz);}
+
+  //Caso RR
+  if(fb < -1 && fatorBalanceamento(raiz->dir) <= 0){return rotacaoEsquerda(raiz);}
+
+  //Caso LR
+  if(fb > 1 && fatorBalanceamento(raiz->esq) < 0)
+    {
+    raiz->esq = rotacaoEsquerda(raiz->esq);
+    return(rotacaoDireita(raiz));
+    }
+    
+  //Caso RL
+  if(fb < -1 && fatorBalanceamento(raiz->dir) > 0)
+    {
+    raiz->dir = rotacaoDireita(raiz->dir);
+    return(rotacaoEsquerda(raiz));
+    }
+    
+  return(raiz);
+  }
 
 
