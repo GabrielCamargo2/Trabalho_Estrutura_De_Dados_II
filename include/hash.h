@@ -13,6 +13,7 @@ struct veiculo *buscarHash(const struct Tabela_Hash *hash, int ident);
 
 int inserir_Hash(struct Tabela_Hash *hash, struct veiculo *veiculo);
 int remover_Hash(struct Tabela_Hash *hash, int ident);
+
 double fator_Carga(const struct Tabela_Hash *hash);
 
 void imprimir_Hash(const struct Tabela_Hash *hash);
