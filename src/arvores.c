@@ -208,4 +208,10 @@ struct No *remover_naAVL(struct No *raiz, int chave)
   return(raiz);
   }
 
-
+void liberarAVL(struct No *raiz)
+  {
+  if(raiz == NULL){return;}
+  liberarAVL(raiz->esq);
+  liberarAVL(raiz->dir);
+  free(raiz);
+  }

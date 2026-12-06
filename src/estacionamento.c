@@ -149,7 +149,7 @@ void list(struct filaVeiculos *sequencia)
 
 int converter_metros(double metros)
   {
-  int centimetros = (metros * 100) + 50;
+  int centimetros = (metros * 100) + 0.5;
   return(centimetros); 
   }
 

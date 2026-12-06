@@ -19,6 +19,6 @@ int maior(int a, int b);
 int fatorBalanceamento(struct No *n);
 
 void atualizarAltura(struct No *n);
-
+void liberarAVL(struct No *raiz);
 
 #endif

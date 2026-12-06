@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "hash.h"
-#include "arvores.h"
 #include "estacionamento.h"
 
 struct no_hash
