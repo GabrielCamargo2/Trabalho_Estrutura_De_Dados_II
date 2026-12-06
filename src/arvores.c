@@ -11,6 +11,25 @@ struct No{
   int altura;
 };
 
+struct AVL
+  {
+  struct No *raiz;
+  int criterio;
+  };
+
+struct AVL *inicializarAVL(int criterio)
+  {
+  struct AVL *avl = (struct AVL*)malloc(sizeof(struct AVL));
+  if(avl == NULL)
+    {
+    printf("Erro ao alocar memória.\n");
+    return(NULL);
+    }
+  avl->raiz = NULL;
+  avl->criterio = criterio;
+  return(avl);
+  }
+
 struct No *criarNo(struct veiculo *veiculo)
   {
   if(veiculo == NULL){return(NULL);}
@@ -45,6 +64,7 @@ void atualizarAltura(struct No *n)
   {
   if(n == NULL){return;}
   n -> altura = 1 + maior(altura(n->esq), altura(n->dir));
+  return;
   }
 
 int fatorBalanceamento(struct No *n)

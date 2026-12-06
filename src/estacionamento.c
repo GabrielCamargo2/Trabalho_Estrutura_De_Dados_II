@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "estacionamento.h"
+#include "arvores.h"
 
 struct veiculo
   {
@@ -12,11 +13,13 @@ struct veiculo
 
 struct estacionamento
   {
-  int posicao_inicial;
-  int tamanho_vias;
-  int estado;
-  int ident;
+  struct filaVeiculos *fila;
   struct veiculo *veiculo;
+  struct AVL *vaga;
+  struct AVL *resto;
+  struct HASH *hash;
+  int tamanho_via; 
+  int tamanho_ocupado;
   };
 
 struct noFila
@@ -64,9 +67,23 @@ struct veiculo *criar_veiculo(int ident, int tam, int posicao_inicial, int estad
   return(novo_veiculo);
   }
 
-struct estacionamento *criarVia(int tamanho_vias, int estado, int ident, struct veiculo *veiculo)
-  {
-  
+struct estacionamento *criarVia(int tamanho_via)
+  { 
+  struct estacionamento *via = (struct estacionamento*)malloc(sizeof(struct estacionamento));
+  if(via == NULL)
+    {
+    printf("Erro ao alocar memória.\n");
+    return(NULL);
+    }
+
+  via->fila = inicializar_fila();
+  via->veiculo = NULL;
+  via->vaga = NULL;
+  via->resto = NULL;
+  via->hash = NULL;
+  via->tamanho_via = tamanho_via;
+  via->tamanho_ocupado = 0;
+  return(via);
   }
 
 int enqueue(struct filaVeiculos *sequencia, struct veiculo *veiculo) //inserir na fila
@@ -142,10 +159,10 @@ int get_identVeiculo(const struct veiculo *v)
   return(v->ident);
   }
 
-int calcular_tamanhoVia(struct estacionamento *estacionamento, struct veiculo *veiculo)
+int calcular_tamanhoVia(struct estacionamento *estacionamento)
   {
-  if(veiculo == NULL){return(NULL);}
+  if(estacionamento == NULL || estacionamento->veiculo == NULL){return(0);}
 
-  estacionamento->tamanho_vias = (estacionamento->tamanho_vias - veiculo->tamanho);
-  return(estacionamento->tamanho_vias);
+  estacionamento->tamanho_via = (estacionamento->tamanho_via - estacionamento->veiculo->tamanho);
+  return(estacionamento->tamanho_via);
   }
