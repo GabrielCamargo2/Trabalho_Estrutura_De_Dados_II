@@ -166,5 +166,3 @@ void liberaHash(struct Tabela_Hash *hash)
   free(hash);
   return;
   }
-
-

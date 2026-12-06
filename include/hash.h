@@ -8,6 +8,7 @@ struct Tabela_Hash;
 
 struct Tabela_Hash *criarTabela(int TABLE_SIZE);
 struct veiculo *buscarHash(const struct Tabela_Hash *hash, int ident);
+struct Tabela_Hash *get_hash(const struct estacionamento *via);
 
 int inserir_Hash(struct Tabela_Hash *hash, struct veiculo *veiculo);
 int remover_Hash(struct Tabela_Hash *hash, int ident);

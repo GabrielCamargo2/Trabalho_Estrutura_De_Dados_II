@@ -167,3 +167,26 @@ int calcular_tamanhoVia(struct estacionamento *estacionamento)
   estacionamento->tamanho_via = (estacionamento->tamanho_via - estacionamento->veiculo->tamanho);
   return(estacionamento->tamanho_via);
   }
+
+struct Tabela_Hash *get_hash(const struct estacionamento *via)
+  {
+  if(via == NULL){return(NULL);}
+  return(via->hash);
+  }
+
+struct veiculo *get_veiculo(const struct veiculo *veiculo)
+  {
+  
+  }
+
+int get_tamanhoVia(const struct estacionamento *via)
+  {
+  if(via == NULL){return(0);}
+  return(via->tamanho_via);
+  }
+
+int get_tamanhoVeiculo(const struct veiculo *veiculo)
+  {
+  if(veiculo == NULL){return(0);}
+  return(veiculo->tamanho);
+  }

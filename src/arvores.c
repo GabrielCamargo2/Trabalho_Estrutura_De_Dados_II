@@ -2,12 +2,14 @@
 #include <stdlib.h>
 #include "arvores.h"
 #include "estacionamento.h"
-
+#include "controle_estacionamento.h"
 struct No{
   int chave;
   struct veiculo *veiculo;
   struct No *esq;
   struct No *dir;
+  int tamanho_no;
+  int posicao_no;
   int altura;
 };
 
