@@ -16,7 +16,6 @@ struct estacionamento *criarVia(int tamanho_via);
 struct veiculo *criar_veiculo(int ident, int tam, int posicao_inicial, int estado);
 struct filaVeiculos *inicializar_fila();
 
-
 void list(struct filaVeiculos *sequencia);
 
 #endif

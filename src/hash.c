@@ -157,7 +157,7 @@ void liberaHash(struct Tabela_Hash *hash)
     while(atual != NULL)
       { 
       struct no_hash *proximo = atual->próximo;
-      free(atual->próximo);
+      free(atual->veiculo);
       free(atual);
       atual = proximo;
       }

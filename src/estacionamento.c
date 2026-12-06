@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "estacionamento.h"
 #include "arvores.h"
+#include "hash.h"
 
 struct veiculo
   {
@@ -17,7 +18,7 @@ struct estacionamento
   struct veiculo *veiculo;
   struct AVL *vaga;
   struct AVL *resto;
-  struct HASH *hash;
+  struct Tabela_Hash *hash;
   int tamanho_via; 
   int tamanho_ocupado;
   };
