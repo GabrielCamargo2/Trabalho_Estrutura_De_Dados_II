@@ -17,6 +17,11 @@ struct Tabela_Hash
   int total_itens;
   };
 
+static int hash_indice(int ident, int TABLE_SIZE)
+  {
+  return(ident % TABLE_SIZE;
+  }
+
 struct Tabela_Hash *criarHash(int TABLE_SIZE)
   {
   if(TABLE_SIZE <= 0){return(NULL);}
