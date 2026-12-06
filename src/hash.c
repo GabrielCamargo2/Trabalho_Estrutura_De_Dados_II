@@ -4,10 +4,17 @@
 #include "arvores.h"
 #include "estacionamento.h"
 
-struct HASH
+struct no_hash
   {
-  int qntd, TABLE_SIZE;
-  struct veiculo **itens;
+  struct veiculo *veiculo;
+  struct no_hash *próximo;
+  };
+
+struct Tabela_Hash
+  {
+  struct no_hash **itens;
+  int TABLE_SIZE;
+  int total_itens;
   };
 
 struct HASH *criarHash(int TABLE_SIZE)
