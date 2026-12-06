@@ -5,10 +5,8 @@
 #include "arvores.h"
 #include "estacionamento.h"
 
-struct HASH;
+struct no_hash;
+struct Tabela_Hash;
 
-struct HASH *criarHash(int TABLE_SIZE);
-
-void liberaHash(struct HASH *hash);
 
 #endif
