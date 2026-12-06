@@ -21,7 +21,7 @@ static int hash_indice(int ident, int TABLE_SIZE)
   return(ident % TABLE_SIZE);
   }
 
-struct Tabela_Hash *criarHash(int TABLE_SIZE)
+struct Tabela_Hash *criarTabela(int TABLE_SIZE)
   {
   if(TABLE_SIZE <= 0){return(NULL);}
 
@@ -147,7 +147,7 @@ void imprimir_Hash(const struct Tabela_Hash *hash)
     }
   }
 
-void liberaHash(struct Tabela_Hash *hash)
+void liberar_Hash(struct Tabela_Hash *hash)
   {
   if(hash == NULL){return;}
 
