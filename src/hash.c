@@ -17,26 +17,27 @@ struct Tabela_Hash
   int total_itens;
   };
 
-struct HASH *criarHash(int TABLE_SIZE)
+struct Tabela_Hash *criarHash(int TABLE_SIZE)
   {
-  struct HASH *hash = (struct HASH*)malloc(sizeof(struct HASH));
+  if(TABLE_SIZE <= 0){return(NULL);}
+
+  struct Tabela_Hash *hash = (struct Tabela_Hash*)malloc(sizeof(struct Tabela_Hash));
+
   if(hash == NULL)
     {
     printf("Erro ao alocar memória.\n");
     return(NULL);
     }
+
   hash->TABLE_SIZE = TABLE_SIZE;
-  hash->itens = (struct veiculo**)malloc(TABLE_SIZE * sizeof(struct veiculo*));
+  hash->total_itens = 0;
+  hash->itens = calloc((size_t)TABLE_SIZE, sizeof(struct no_hash*));
+
   if(hash->itens == NULL)
     {
     printf("Erro ao alocar memória.\n");
     free(hash);
     return(NULL);
-    }
-  hash->qntd = 0;
-  for(int i = 0; i < hash->TABLE_SIZE; i++)
-    {
-    hash->itens[i] = NULL;
     }
   return(hash);
   }
