@@ -19,7 +19,7 @@ struct Tabela_Hash
 
 static int hash_indice(int ident, int TABLE_SIZE)
   {
-  return(ident % TABLE_SIZE;
+  return(ident % TABLE_SIZE);
   }
 
 struct Tabela_Hash *criarHash(int TABLE_SIZE)
@@ -47,7 +47,7 @@ struct Tabela_Hash *criarHash(int TABLE_SIZE)
   return(hash);
   }
 
-void liberaHash(struct HASH *hash)
+void liberaHash(struct Tabela_Hash *hash)
   {
   if(hash == NULL){return;}
   for(int i = 0; i < hash->TABLE_SIZE; i++)
