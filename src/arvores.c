@@ -2,9 +2,7 @@
 #include <stdlib.h>
 #include "arvores.h"
 #include "estacionamento.h"
-#include "controle_estacionamento.h"
 struct No{
-  int chave;
   struct veiculo *veiculo;
   struct No *esq;
   struct No *dir;
@@ -32,17 +30,20 @@ struct AVL *inicializarAVL(int criterio)
   return(avl);
   }
 
-struct No *criarNo(struct veiculo *veiculo)
+struct No *criarNo(struct veiculo *veiculo, int posicao_no, int tamanho_no)
   {
-  if(veiculo == NULL){return(NULL);}
+  if(tamanho_no <= 0 || posicao_no < 0){return(NULL);}
 
   struct No *novo = (struct No*) malloc(sizeof(struct No));
+
   if(novo == NULL)
     {
-    printf("Erro ao alocar memória.");
+    printf("Erro ao alocar memória.\n");
     return(NULL);
     }
-  novo->chave = get_identVeiculo(veiculo);
+
+  novo->posicao_no = posicao_no;
+  novo->tamanho_no = tamanho_no;
   novo->veiculo = veiculo;
   novo->esq = NULL;
   novo->dir = NULL;
@@ -73,6 +74,27 @@ int fatorBalanceamento(struct No *n)
   {
   if(n == NULL){return(0);}
   return(altura(n->esq) - altura(n->dir));
+  }
+
+int compararNo(int criterio, int tamanho_A, int posicao_A, int tamanho_B, int posicao_B)
+  {
+  if(criterio == 0)
+    {
+    if(tamanho_A != tamanho_B) 
+      {
+      return(tamanho_A < tamanho_B ? -1:1);
+      }
+    if(posicao_A != posicao_B)
+      {
+      return(posicao_A < posicao_B ? -1:1);
+      }
+    return(0);
+    }
+  if(posicao_A != posicao_B)
+    {
+    return(posicao_A < posicao_B ? -1:1);
+    }
+  return(0);
   }
 
 struct No *rotacaoDireita(struct No *y)
@@ -115,20 +137,43 @@ struct No *minimoAVL(struct No *no)
   return(atual);
   }
 
-struct No *inserir_naAVL(struct No *no, struct veiculo *veiculo)
-  { 
-  if(veiculo == NULL){return(no);}
+struct No *melhor_vaga(struct AVL *vagas, int tamanho_veiculo)
+  {
+  if(vagas == NULL || vagas->raiz == NULL){return(NULL);}
 
-  if(no == NULL){return(criarNo(veiculo));}
-  
-  int chave = get_identVeiculo(veiculo);
-  if(chave < no->chave)
+  struct No *atual = vagas->raiz;
+  struct No *melhor_vaga = NULL;
+
+  while(atual != NULL)
     {
-    no->esq = inserir_naAVL(no->esq, veiculo);
+    if(atual->tamanho_no >= tamanho_veiculo)
+      {
+      melhor_vaga = atual;
+      atual = atual->esq;
+      }
+    else
+      {
+      atual = atual->dir;
+      }
     }
-  else if(chave > no->chave)
+  return(melhor_vaga);
+  }
+
+struct No *inserir_naAVL(struct No *no, int criterio, struct veiculo *veiculo, int posicao_no, int tamanho_no)
+  { 
+  if(tamanho_no <= 0 || posicao_no < 0){return(no);}
+
+  if(no == NULL){return(criarNo(veiculo, posicao_no, tamanho_no));}
+  
+  int comp = compararNo(criterio, tamanho_no, posicao_no, no->tamanho_no, no->posicao_no);
+
+  if(comp < 0)
     {
-    no->dir = inserir_naAVL(no->dir, veiculo);
+    no->esq = inserir_naAVL(no->esq, criterio, veiculo, posicao_no, tamanho_no);
+    }
+  else if(comp > 0)
+    {
+    no->dir = inserir_naAVL(no->dir, criterio, veiculo, posicao_no, tamanho_no);
     }
   else
     {
@@ -161,53 +206,57 @@ struct No *inserir_naAVL(struct No *no, struct veiculo *veiculo)
   return(no);
   }
 
-struct No *remover_naAVL(struct No *raiz, int chave)
+struct No *remover_naAVL(struct No *no, int criterio, int tamanho_no, int posicao_no)
   {
-  if(raiz == NULL){return(NULL);}
+  if(no == NULL){return(NULL);}
 
-  if(chave < raiz->chave){raiz->esq = remover_naAVL(raiz->esq, chave);}
+  int comp = compararNo(criterio, tamanho_no, posicao_no, no->tamanho_no, no->posicao_no);
 
-  else if(chave > raiz->chave){raiz->dir = remover_naAVL(raiz->dir, chave);}
+  if(comp < 0){no->esq = remover_naAVL(no->esq, criterio, tamanho_no, posicao_no);}
+
+  else if(comp > 0){no->dir = remover_naAVL(no->dir, criterio, tamanho_no, posicao_no);}
 
   else
     {
-    if(raiz->esq == NULL || raiz->dir == NULL)
+    if(no->esq == NULL || no->dir == NULL)
       {
-      struct No *filho = raiz->esq ? raiz->esq : raiz->dir;
-      free(raiz);
+      struct No *filho = no->esq ? no->esq : no->dir;
+      free(no);
       return(filho);
       }
-    struct No *suc = minimoAVL(raiz->dir);
-    raiz->chave = suc->chave;
-    raiz->veiculo = suc->veiculo;
-    raiz->dir = remover_naAVL(raiz->dir, suc->chave);
+
+    struct No *suc = minimoAVL(no->dir);
+    no->tamanho_no = suc->tamanho_no;
+    no->posicao_no = suc->posicao_no;
+    no->veiculo = suc->veiculo;
+    no->dir = remover_naAVL(no->dir, criterio, suc->tamanho_no, suc->posicao_no);
     }
 
-  atualizarAltura(raiz);
+  atualizarAltura(no);
 
-  int fb = fatorBalanceamento(raiz);
+  int fb = fatorBalanceamento(no);
 
   //Caso LL
-  if(fb > 1 && fatorBalanceamento(raiz->esq) >= 0){return rotacaoDireita(raiz);}
+  if(fb > 1 && fatorBalanceamento(no->esq) >= 0){return rotacaoDireita(no);}
 
   //Caso RR
-  if(fb < -1 && fatorBalanceamento(raiz->dir) <= 0){return rotacaoEsquerda(raiz);}
+  if(fb < -1 && fatorBalanceamento(no->dir) <= 0){return rotacaoEsquerda(no);}
 
   //Caso LR
-  if(fb > 1 && fatorBalanceamento(raiz->esq) < 0)
+  if(fb > 1 && fatorBalanceamento(no->esq) < 0)
     {
-    raiz->esq = rotacaoEsquerda(raiz->esq);
-    return(rotacaoDireita(raiz));
+    no->esq = rotacaoEsquerda(no->esq);
+    return(rotacaoDireita(no));
     }
     
   //Caso RL
-  if(fb < -1 && fatorBalanceamento(raiz->dir) > 0)
+  if(fb < -1 && fatorBalanceamento(no->dir) > 0)
     {
-    raiz->dir = rotacaoDireita(raiz->dir);
-    return(rotacaoEsquerda(raiz));
+    no->dir = rotacaoDireita(no->dir);
+    return(rotacaoEsquerda(no));
     }
     
-  return(raiz);
+  return(no);
   }
 
 void liberarAVL(struct No *raiz)
@@ -216,4 +265,55 @@ void liberarAVL(struct No *raiz)
   liberarAVL(raiz->esq);
   liberarAVL(raiz->dir);
   free(raiz);
+  }
+
+int get_posicaoNo(const struct No *no)
+  {
+  if(no == NULL){return(0);}
+  return(no->posicao_no);
+  }
+
+int get_tamanhoNo(const struct No *no)
+  {
+  if(no == NULL){return(0);}
+  return(no->tamanho_no);
+  }
+
+struct No *get_raizAVL(const struct AVL *avl)
+  {
+  if(avl == NULL){return(NULL);}
+  return(avl->raiz);
+  }
+
+void set_raizAVL(struct AVL *avl, struct veiculo *veiculo, int posicao_no, int tamanho_no)
+  {
+  if(avl == NULL){return;}
+  avl->raiz = inserir_naAVL(avl->raiz, avl->criterio, veiculo, posicao_no, tamanho_no);
+  return;
+  }
+
+void remover_arvoreAVL(struct AVL *avl, int tamanho_no, int posicao_no)
+  {
+  if(avl == NULL){return;}
+  avl->raiz = remover_naAVL(avl->raiz, avl->criterio, tamanho_no, posicao_no);
+  return;
+  }
+
+static void imprimir_noAVL(const struct No *no)
+  {
+  if(no == NULL){return;}
+
+  imprimir_noAVL(no->esq);
+  printf("Posicao: %.2f | Tamanho: %.2f\n", converter_centimetros(no->posicao_no), converter_centimetros(no->tamanho_no));
+  imprimir_noAVL(no->dir);
+  }
+
+void imprimir_arvoreAVL(const struct AVL *avl)
+  {
+  if(avl == NULL || avl->raiz == NULL)
+    {
+    printf("Arvore vazia.\n");
+    return;
+    }
+  imprimir_noAVL(avl->raiz);
   }
